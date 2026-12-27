@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><meta
+    name="description"
+    content="A private searchable timeline for notes and local text files."
+  /><title>OpenReplayMe</title
+  ><link rel="stylesheet" href="style.css" />
+  <main>
+    <header>
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 32 32"
+        stroke="currentColor"
+        fill="none"
+        stroke-width="2.6"
+      >
+        <path d="M4 7H28V13H4ZM6 13V27H26V13M12 18H20" /></svg
+      ><strong>OpenReplayMe</strong><small> / &nbsp; Personal archive</small
+      ><span class="grow"></span
+      ><a
+        class="mono"
+        href="https://github.com/bianyh/OpenReplayMe"
+        target="_blank"
+        rel="noreferrer"
+        >GitHub ↗</a
+      >
+    </header>
+    <div class="tools">
+      <div class="grow">
+        <span class="tag" id="mode">Sample archive</span>
+        <h1>Find it again.</h1>
+      </div>
+      <label class="button"
+        >Import text<input
+          id="files"
+          type="file"
+          multiple
+          hidden
+          accept=".txt,.md,.csv,.log" /></label
+      ><button id="new" class="cta">＋ Add memory</button>
+    </div>
+    <div class="grid">
+      <aside>
+        <input
+          id="q"
+          placeholder="Search words or phrases…"
+          aria-label="Search"
+        />
+        <div id="filters"></div>
+        <div class="box" style="padding: 18px; margin-top: 24px">
+          <div class="tag">Local storage</div>
+          <p style="font-size: 14px; margin: 10px 0">
+            Saved in this browser. No background capture or syncing.
+          </p>
+          <button id="clear">Erase archive</button>
+        </div>
+      </aside>
+      <section>
+        <div id="editor" class="box pad" hidden>
+          <form id="form">
+            <input
+              id="name"
+              placeholder="Title"
+              required
+              maxlength="160"
+            /><textarea
+              id="body"
+              required
+              placeholder="What do you want to remember?"
+              rows="5"
+            ></textarea
+            ><button class="cta">Save note</button
+            ><button type="button" id="cancel">Cancel</button>
+          </form>
+        </div>
+        <div class="row">
+          <h2 class="grow" id="total"></h2>
+          <select id="sort" aria-label="Order">
+            <option>Newest first</option>
+            <option>Oldest first</option>
+          </select>
+        </div>
+        <div id="items"></div>
+      </section>
+    </div>
+    <footer>
+      <span role="status" id="notice"></span
+      ><span>Local processing · v0.1.0</span>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</html>
