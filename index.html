@@ -1,96 +1,604 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  /><meta
-    name="description"
-    content="A private searchable timeline for notes and local text files."
-  /><title>OpenReplayMe</title
-  ><link rel="stylesheet" href="style.css" />
-  <main>
-    <header>
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 32 32"
-        stroke="currentColor"
-        fill="none"
-        stroke-width="2.6"
-      >
-        <path d="M4 7H28V13H4ZM6 13V27H26V13M12 18H20" /></svg
-      ><strong>OpenReplayMe</strong><small> / &nbsp; Personal archive</small
-      ><span class="grow"></span
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>OpenReplayMe · Private notes, files and recall</title>
+    <meta
+      name="description"
+      content="A private, searchable journal for notes and documents. Encrypted storage, local search and no account."
+    />
+    <meta name="theme-color" content="#f4f3eb" />
+    <meta
+      property="og:title"
+      content="OpenReplayMe · Private notes, files and recall"
+    />
+    <meta
+      property="og:description"
+      content="A private, searchable journal for notes and documents. Encrypted storage, local search and no account."
+    />
+    <meta
+      property="og:image"
+      content="https://bianyh.github.io/OpenReplayMe/assets/cover.png"
+    />
+    <meta property="og:url" content="https://bianyh.github.io/OpenReplayMe/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/icon.svg" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" as="script" href="vault.js" />
+    <link rel="preload" as="script" href="recall.js" />
+    <link rel="preload" as="script" href="collect.js" />
+    <link rel="preload" as="script" href="example.js" />
+    <link rel="preload" as="script" href="art.js" />
+    <link rel="preload" as="script" href="storage.js" />
+    <link rel="preload" as="script" href="app.js" />
+    <link rel="preload" as="script" href="scan.js" />
+    <link rel="preload" as="script" href="actions.js" />
+  </head>
+  <body style="--accent: #0f654e; --bg: #f4f3eb" class="light">
+    <a href="#main" class="skip" data-zh="跳到内容">Skip to content</a>
+    <header class="site wrap">
+      <div class="brand">
+        <img src="assets/icon.svg" width="33" height="33" alt="" />OpenReplayMe
+      </div>
+      <nav>
+        <a
+          href="https://bianyh.github.io/AgentTown/gallery/"
+          class="gallery"
+          target="_blank"
+          rel="noreferrer"
+          ><i data-icon="grid"></i><span data-zh="项目馆">Gallery</span></a
+        >
+        <button id="help" class="bare" aria-label="Help" title="Help · ?">
+          <i data-icon="help"></i>
+        </button>
+        <button class="bare" id="lang" aria-label="Change language">
+          中文
+        </button>
+        <a
+          class="source"
+          href="https://github.com/bianyh/OpenReplayMe"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="GitHub repository"
+          ><i data-icon="git"></i><span>GitHub</span><i data-icon="out"></i
+        ></a>
+      </nav>
+    </header>
+    <main id="main" class="wrap">
+      <div id="locked" hidden>
+        <section class="gate box stack">
+          <div class="crest"><i data-icon="lock"></i></div>
+          <div class="eyebrow" data-zh="本机加密档案">
+            Encrypted on this device
+          </div>
+          <h1 data-zh="日记已上锁">Journal locked</h1>
+          <p data-zh="输入口令，回到你的档案。">
+            Use your passphrase to open your archive.
+          </p>
+          <form class="stack" id="unlockForm" autocomplete="off">
+            <input
+              type="password"
+              id="unlockInput"
+              maxlength="1024"
+              placeholder="Passphrase"
+              data-ph="口令"
+              aria-label="Passphrase"
+              required
+              autocomplete="off"
+            />
+            <button class="cta">
+              <i data-icon="lock"></i
+              ><span data-zh="解锁日记">Unlock journal</span>
+            </button>
+          </form>
+          <p class="error danger" id="lockError" role="alert"></p>
+          <button class="bare" id="encryptedCopy">
+            <i data-icon="download"></i
+            ><span data-zh="下载加密备份">Download encrypted backup</span>
+          </button>
+          <div class="row">
+            <button id="explore" class="bare mini" data-zh="查看示例">
+              View example</button
+            ><span class="grow"></span
+            ><button
+              id="resetLocked"
+              class="bare danger mini"
+              data-zh="重置本机日记"
+            >
+              Reset journal
+            </button>
+          </div>
+        </section>
+      </div>
+      <div id="journal" hidden>
+        <div class="heading tools">
+          <div class="grow">
+            <div class="row status">
+              <span class="ind"></span><span id="mode" class="eyebrow"></span
+              ><span id="status" class="mono"></span>
+            </div>
+            <h1 data-zh="记忆手册">Memory journal</h1>
+          </div>
+          <div class="row actions">
+            <button id="vault" class="bare">
+              <i data-icon="lock"></i><span data-zh="档案设置">Vault</span>
+            </button>
+            <button id="lock" hidden aria-label="Lock now" title="Lock">
+              <i data-icon="lock"></i>
+            </button>
+            <button id="import">
+              <i data-icon="upload"></i><span data-zh="导入">Import</span>
+            </button>
+            <button class="cta" id="add">
+              <i data-icon="plus"></i><span data-zh="新建记忆">New memory</span>
+            </button>
+          </div>
+        </div>
+        <div class="row bar" id="watchbar" hidden>
+          <span class="ind"></span><span id="watchStatus" class="grow"></span
+          ><button class="mini" id="sync" data-zh="立即检查">Check now</button
+          ><button class="mini" id="pause" data-zh="暂停">Pause</button
+          ><button class="mini" id="stop" data-zh="停止">Stop</button>
+        </div>
+        <div class="row bar" id="conflict" hidden>
+          <strong
+            class="grow"
+            data-zh="日记已在另一个标签页中更新。请先保留未保存的内容，然后锁定并重新解锁。"
+            >Another tab changed the journal. Keep a copy of any draft, then
+            lock and reopen.</strong
+          >
+        </div>
+        <div class="workspace" id="space">
+          <aside class="rail stack">
+            <div id="groups" class="stack"></div>
+            <details id="months" open>
+              <summary class="eyebrow" data-zh="按日历查看">Calendar</summary>
+              <div class="row months">
+                <button id="prevMonth" aria-label="Previous month" class="bare">
+                  <i data-icon="left"></i></button
+                ><strong class="grow" id="month"></strong
+                ><button id="nextMonth" class="bare" aria-label="Next month">
+                  <i data-icon="right"></i>
+                </button>
+              </div>
+              <div id="calendar"></div>
+              <button id="anyDay" class="bare mini" data-zh="回到全部日期">
+                Show all dates
+              </button>
+            </details>
+            <div class="topics">
+              <div class="eyebrow" data-zh="常用标签">Top tags</div>
+              <div class="row" id="tags"></div>
+            </div>
+          </aside>
+          <section class="stream">
+            <form id="ask" class="row search" role="search">
+              <i data-icon="search"></i
+              ><input
+                id="q"
+                class="grow"
+                type="search"
+                maxlength="240"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Search your archive"
+                placeholder="What do you want to remember?"
+                data-ph="想回忆起什么？"
+              />
+              <button class="cta" id="recall">
+                <span data-zh="找原文">Recall</span> <i data-icon="arrow"></i>
+              </button>
+            </form>
+            <div class="row prompts" id="prompts"></div>
+            <div class="row" id="filters"></div>
+            <section
+              class="evidence"
+              id="answers"
+              hidden
+              aria-live="polite"
+            ></section>
+            <div class="row counter">
+              <h2 class="grow" id="total" aria-live="polite"></h2>
+              <select id="sort" aria-label="Sort memories">
+                <option value="best" data-zh="相关优先">Best match</option>
+                <option value="new" data-zh="最新优先">Newest</option>
+                <option value="old" data-zh="最早优先">Oldest</option>
+              </select>
+            </div>
+            <div class="timeline" id="items"></div>
+            <button id="more" class="bare" hidden data-zh="载入更多">
+              Load more
+            </button>
+          </section>
+          <aside class="reader" id="reader"><div id="page"></div></aside>
+        </div>
+      </div>
+      <dialog id="mobile"><div id="mobilePage"></div></dialog>
+      <dialog id="account">
+        <div class="row">
+          <h2 class="grow" id="accountTitle"></h2>
+          <button class="bare" data-close aria-label="Close">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <section id="settings" class="stack" hidden>
+          <p id="usage"></p>
+          <label class="row"
+            ><span class="grow" data-zh="闲置后自动锁定"
+              >Lock after inactivity</span
+            ><select id="idle">
+              <option value="1">1 min</option>
+              <option value="5" selected>5 min</option>
+              <option value="15">15 min</option>
+              <option value="30">30 min</option>
+            </select></label
+          >
+          <button id="backup" class="cta">
+            <i data-icon="download"></i
+            ><span data-zh="下载加密备份">Download encrypted backup</span>
+          </button>
+          <button id="rotate" data-zh="修改口令">Change passphrase</button>
+          <section class="legacy stack" hidden id="legacy">
+            <p
+              data-zh="检测到旧版明文数据。可以先将它复制到加密日记，核对并备份后再移除旧版副本。"
+            >
+              An older plaintext archive exists. Copy it into this journal,
+              verify it and make a backup before removing the old copy.
+            </p>
+            <button id="migrate" data-zh="导入旧版档案">Copy old entries</button
+            ><button
+              id="removeLegacy"
+              class="danger bare"
+              data-zh="移除旧版明文副本"
+            >
+              Remove old plaintext copy
+            </button>
+          </section>
+          <button id="erase" class="bare danger" data-zh="删除本机日记">
+            Erase this journal
+          </button>
+        </section>
+        <form class="stack" id="accountForm" autocomplete="off">
+          <p id="instructions"></p>
+          <p
+            id="oldPresent"
+            class="legacy"
+            hidden
+            data-zh="发现旧版明文笔记。创建日记后可在档案设置中迁移。"
+          >
+            Earlier plaintext notes found. Import them under Vault after
+            creating a journal.
+          </p>
+          <label id="currentLabel"
+            ><span data-zh="当前口令">Current passphrase</span
+            ><input
+              type="password"
+              maxlength="1024"
+              id="current"
+              autocomplete="off"
+          /></label>
+          <label
+            ><span id="passLabel" data-zh="新口令（至少 12 个字符）"
+              >New passphrase · 12+ characters</span
+            ><input
+              type="password"
+              maxlength="1024"
+              id="pass"
+              required
+              autocomplete="new-password"
+          /></label>
+          <label id="repeatLabel"
+            ><span data-zh="再次输入新口令">Confirm new passphrase</span
+            ><input
+              type="password"
+              maxlength="1024"
+              id="repeat"
+              autocomplete="new-password"
+          /></label>
+          <button id="confirmAccount" class="cta"></button>
+        </form>
+        <div class="stack below">
+          <button id="restore">
+            <i data-icon="upload"></i
+            ><span id="restoreLabel" data-zh="从加密备份恢复"
+              >Restore encrypted backup</span
+            >
+          </button>
+          <input type="file" hidden id="archive" accept=".orm,.json" />
+          <p
+            class="small"
+            data-zh="只保存在本浏览器和当前站点内。清理站点数据可能导致丢失。请保管好备份和口令，没有找回服务。私密内容建议使用独立的本机端口。"
+          >
+            Stored in this browser for this origin. Site cleanup can erase it.
+            Keep a backup and your passphrase. There is no password recovery.
+            Use a dedicated localhost port for sensitive work.
+          </p>
+        </div>
+        <p class="error danger" id="accountError" role="alert"></p>
+      </dialog>
+      <dialog id="eraseDialog">
+        <div class="row">
+          <h2 class="grow danger" data-zh="永久清除">Permanently erase</h2>
+          <button class="bare" data-close aria-label="Close">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <form class="stack" id="eraseForm">
+          <p id="eraseText"></p>
+          <input
+            required
+            id="eraseInput"
+            autocomplete="off"
+            aria-label="Type ERASE"
+            placeholder="ERASE"
+          /><button class="danger" data-zh="确认永久删除">
+            Erase permanently
+          </button>
+        </form>
+        <p class="error danger" role="alert"></p>
+      </dialog>
+      <dialog id="editor">
+        <div class="row">
+          <h2 id="editorTitle" class="grow"></h2>
+          <button class="bare" id="cancelNote" aria-label="Close">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <form class="stack" id="note" autocomplete="off">
+          <input
+            type="text"
+            id="name"
+            required
+            maxlength="500"
+            placeholder="Give this memory a title"
+            data-ph="给这段记忆起个标题"
+            aria-label="Title"
+          />
+          <textarea
+            id="body"
+            required
+            maxlength="1000000"
+            rows="9"
+            aria-label="Content"
+            placeholder="Write a note or paste an excerpt…"
+            data-ph="写下笔记或粘贴一段摘录…"
+            spellcheck="false"
+          ></textarea>
+          <input
+            id="origin"
+            maxlength="2048"
+            type="text"
+            aria-label="Source"
+            placeholder="Optional source or URL · saved as a clip"
+            data-ph="可选来源或网址 · 填写后保存为剪藏"
+          />
+          <div class="row">
+            <input
+              class="grow"
+              id="labels"
+              maxlength="800"
+              placeholder="Tags, separated by spaces"
+              data-ph="标签，用空格分隔"
+              aria-label="Tags"
+            />
+            <label class="row"
+              ><input type="checkbox" id="star" /><span data-zh="置顶收藏"
+                >Pin</span
+              ></label
+            >
+          </div>
+          <div class="row">
+            <small
+              class="grow"
+              data-zh="⌘ / Ctrl + Enter 保存。闲置上锁会清空未保存的草稿。"
+              >⌘ / Ctrl + Enter to save. Idle lock discards unsaved
+              drafts.</small
+            ><button class="cta" id="saveNote" data-zh="保存到日记">
+              Save memory
+            </button>
+          </div>
+        </form>
+        <p class="error danger" role="alert"></p>
+      </dialog>
+      <dialog id="sources">
+        <div class="row">
+          <h2 class="grow" data-zh="导入记忆">Import memories</h2>
+          <button class="bare" data-close aria-label="Close">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <div id="pick" class="stack">
+          <button id="startScan">
+            <i data-icon="camera"></i
+            ><span data-zh="从图片或所选窗口识别文字"
+              >Read text from an image or window</span
+            >
+          </button>
+          <button id="chooseFiles">
+            <i data-icon="file"></i
+            ><span data-zh="选择文本文件">Choose text files</span>
+          </button>
+          <input
+            hidden
+            type="file"
+            id="files"
+            multiple
+            accept=".txt,.md,.mdx,.log,.csv,.srt,.vtt"
+          />
+          <p
+            data-zh="支持 UTF-8 的 TXT、MD、MDX、CSV、LOG、SRT 和 VTT。最多 100 个文件，单个不超过 1 MB，一次共 5 MB。导入后只保存快照。"
+          >
+            Import UTF-8 TXT, MD, MDX, CSV, LOG, SRT or VTT snapshots. Up to 100
+            files, 1 MB each, 5 MB per batch.
+          </p>
+          <button id="chooseFolder">
+            <i data-icon="folder"></i
+            ><span data-zh="选择并跟踪笔记目录">Watch a notes folder</span>
+          </button>
+          <p
+            id="watchHelp"
+            data-zh="只读顶层 MD 与 TXT。确认后，每 15 秒在可见且解锁时检查变动。新增文件与修改版本会自动存入日记。目录授权不持久保存。请只选专用的笔记目录。"
+          >
+            Read top-level MD and TXT only. Once confirmed, check every 15
+            seconds while visible and unlocked. New files and edited versions
+            are added to the journal. The handle is kept in memory only. Choose
+            a dedicated notes folder.
+          </p>
+          <label class="row"
+            ><input type="checkbox" id="mask" checked /><span
+              data-zh="尝试隐藏正文中的邮箱和常见凭据字段"
+              >Try to mask emails and common secret fields in text</span
+            ></label
+          >
+          <input
+            id="importTags"
+            autocomplete="off"
+            aria-label="Import tags"
+            placeholder="Optional tags for this import"
+            data-ph="可选 · 为本次导入添加标签"
+          />
+        </div>
+        <div class="stack" id="preview" hidden>
+          <p id="summary"></p>
+          <div class="scroll" id="pending"></div>
+          <div class="row">
+            <button id="returnPick" data-zh="重选">Back</button
+            ><button class="cta grow" id="apply"></button>
+          </div>
+        </div>
+        <p class="error danger" role="alert"></p>
+      </dialog>
+      <dialog id="scan">
+        <div class="row">
+          <h2 class="grow" data-zh="截图摘录">Capture text</h2>
+          <button class="bare" id="exitScan" aria-label="Close">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <div class="stack">
+          <p
+            data-zh="选择、粘贴一张图片或通过系统窗口选择器获取单帧画面。拖动框选文字。只有你核对并保存的文字才会进入日记。"
+          >
+            Select or paste an image, or use the system picker for a single
+            frame. Drag to crop. Only the text you review and save enters the
+            journal.
+          </p>
+          <div class="row">
+            <button id="pickImage">
+              <i data-icon="file"></i><span data-zh="打开图片">Open image</span>
+            </button>
+            <input
+              type="file"
+              id="imageFile"
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+            />
+            <button id="pickScreen">
+              <i data-icon="camera"></i
+              ><span data-zh="选择窗口并截图一次"
+                >Choose screen · one frame</span
+              >
+            </button>
+            <button id="clearCrop" class="mini bare" hidden data-zh="选取整张">
+              Use whole image
+            </button>
+          </div>
+          <div id="frame" hidden>
+            <canvas
+              id="crop"
+              aria-label="Image preview. Drag to crop. The entire image is used by default."
+            ></canvas>
+          </div>
+          <div class="row">
+            <label class="row grow"
+              ><span data-zh="识别语言">Read</span
+              ><select id="ocrLang">
+                <option value="both">中文 + English</option>
+                <option value="en">English</option>
+                <option value="zh">简体中文</option>
+              </select></label
+            >
+            <button class="cta" id="recognize" disabled>
+              <i data-icon="search"></i
+              ><span data-zh="识别并校对">Read &amp; review</span>
+            </button>
+          </div>
+          <p id="scanStatus" role="status"></p>
+          <p
+            class="small"
+            data-zh="识别需要通过本机服务或 HTTPS 访问。点击识别时会从当前站点加载静态识别引擎和语言包。不会上传图片。请避开敏感信息。"
+          >
+            Requires localhost or HTTPS. Recognition loads static engine files
+            and language packs from this site on demand. Images stay in this
+            tab. Keep sensitive information out of frame.
+          </p>
+          <p class="error danger" role="alert"></p>
+        </div>
+      </dialog>
+    </main>
+
+    <footer class="wrap row">
+      <span class="grow" id="notice" role="status"></span
       ><a
-        class="mono"
-        href="https://github.com/bianyh/OpenReplayMe"
         target="_blank"
         rel="noreferrer"
-        >GitHub ↗</a
-      >
-    </header>
-    <div class="tools">
-      <div class="grow">
-        <span class="tag" id="mode">Sample archive</span>
-        <h1>Find it again.</h1>
-      </div>
-      <label class="button"
-        >Import text<input
-          id="files"
-          type="file"
-          multiple
-          hidden
-          accept=".txt,.md,.csv,.log" /></label
-      ><button id="new" class="cta">＋ Add memory</button>
-    </div>
-    <div class="grid">
-      <aside>
-        <input
-          id="q"
-          placeholder="Search words or phrases…"
-          aria-label="Search"
-        />
-        <div id="filters"></div>
-        <div class="box" style="padding: 18px; margin-top: 24px">
-          <div class="tag">Local storage</div>
-          <p style="font-size: 14px; margin: 10px 0">
-            Saved in this browser. No background capture or syncing.
-          </p>
-          <button id="clear">Erase archive</button>
-        </div>
-      </aside>
-      <section>
-        <div id="editor" class="box pad" hidden>
-          <form id="form">
-            <input
-              id="name"
-              placeholder="Title"
-              required
-              maxlength="160"
-            /><textarea
-              id="body"
-              required
-              placeholder="What do you want to remember?"
-              rows="5"
-            ></textarea
-            ><button class="cta">Save note</button
-            ><button type="button" id="cancel">Cancel</button>
-          </form>
-        </div>
-        <div class="row">
-          <h2 class="grow" id="total"></h2>
-          <select id="sort" aria-label="Order">
-            <option>Newest first</option>
-            <option>Oldest first</option>
-          </select>
-        </div>
-        <div id="items"></div>
-      </section>
-    </div>
-    <footer>
-      <span role="status" id="notice"></span
-      ><span>Local processing · v0.1.0</span>
+        href="https://github.com/bianyh/OpenReplayMe#readme"
+        data-zh="使用指南"
+        >Guide</a
+      ><a
+        href="https://github.com/bianyh/OpenReplayMe/issues"
+        target="_blank"
+        rel="noreferrer"
+        data-zh="反馈"
+        >Feedback</a
+      ><span>v1.0</span>
     </footer>
-  </main>
-  <script src="app.js"></script>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="guide">
+      <div class="row">
+        <h2 class="grow" data-zh="快速上手">Quick guide</h2>
+        <button class="bare" data-close aria-label="Close">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div id="guide-content"></div>
+      <a
+        class="more"
+        href="https://github.com/bianyh/OpenReplayMe#readme"
+        target="_blank"
+        rel="noreferrer"
+        data-zh="完整文档 ↗"
+        >Full documentation ↗</a
+      >
+    </dialog>
+    <div
+      id="loading"
+      role="status"
+      style="
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px;
+        background: var(--panel);
+        border-radius: 12px;
+        box-shadow: 0 5px 30px #0003;
+        z-index: 101;
+      "
+    >
+      <span data-zh="加载中 · ">Loading… · </span
+      ><a style="color: var(--accent)" href="" data-zh="重试">Retry</a>
+    </div>
+    <script
+      src="ui.js"
+      data-files="vault.js recall.js collect.js example.js art.js storage.js app.js scan.js actions.js"
+    ></script>
+  </body>
 </html>
