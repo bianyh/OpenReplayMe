@@ -214,6 +214,34 @@ function fictional() {
         "一间空屋，地板上落着一方冬日的阳光。先摆工作台，再围着它搭书架。",
       ),
     ],
+    [
+      3,
+      12,
+      45,
+      "file",
+      false,
+      "studio-inventory.md",
+      t("studio supplies", "工作室 材料"),
+      t(
+        "Stock for the workshop\n\n8 sheets of cream paper · A3\n6 spools of cotton thread\n3 bamboo rulers\n1 green ink pad\n\nMira will check the wooden frames.",
+        "工作室清单\n\n8 张 A3 米色纸\n6 卷棉线\n3 把竹尺\n1 盒绿色印泥\n\n米拉负责清点木框。",
+      ),
+      t("Workshop", "工作室"),
+    ],
+    [
+      7,
+      15,
+      24,
+      "file",
+      false,
+      "studio-inventory.md",
+      t("studio supplies", "工作室 材料"),
+      t(
+        "Stock for the workshop\n\n8 sheets of cream paper · A3\n3 spools of cotton thread\n3 bamboo rulers\n\nOrder ink and thread by Friday.",
+        "工作室清单\n\n8 张 A3 米色纸\n3 卷棉线\n3 把竹尺\n\n周五前订好印泥和棉线。",
+      ),
+      t("Workshop", "工作室"),
+    ],
   ];
   return samples.map(
     ([age, h, m, type, pin, name, tags, body, origin = ""], i) => {

@@ -955,3 +955,263 @@ dialog textarea {
     font-size: 12px;
   }
 }
+/* Reading two saved moments */
+#compare,
+.compareLaunch {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: transparent;
+}
+.compareLaunch {
+  margin: 0 0 16px;
+  width: 100%;
+  justify-content: flex-start;
+}
+.compareLaunch svg:last-child {
+  margin-left: auto;
+}
+#saveCopyRow {
+  font-size: 13px;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+#saveCopyRow input {
+  flex: none;
+  margin: 3px 0 0;
+}
+#compareDesk {
+  width: min(920px, 95vw);
+  max-width: 95vw;
+  background: var(--paper);
+  padding: clamp(16px, 3.3vw, 35px);
+}
+#compareTitle {
+  font-size: clamp(28px, 3vw, 38px);
+  margin: 4px 0;
+}
+#compareMode {
+  color: var(--accent);
+}
+.compareSelect {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  margin: 12px 0;
+  align-items: center;
+}
+.compareSelect label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.compareSelect select {
+  display: block;
+  width: 100%;
+  margin: 5px 0 4px;
+  padding: 9px 8px;
+  font-size: 14px;
+}
+.compareSelect small {
+  display: block;
+  font-size: 12px;
+}
+.versionWalk {
+  margin: 12px 0 10px;
+  gap: 15px;
+}
+.versionWalk .grow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.versionWalk input {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+}
+.versionWalk small {
+  white-space: nowrap;
+}
+#compareSource,
+#diffNote {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.compareBar {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin: 16px 0 10px;
+  gap: 10px;
+}
+.compareBar button {
+  padding: 5px;
+}
+#diffStats {
+  font-size: 15px;
+  white-space: pre-wrap;
+  color: var(--accent);
+}
+#hunkCount {
+  font-size: 13px;
+}
+#diffRows {
+  padding: 10px 0;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  min-height: 80px;
+  max-height: 40vh;
+  overflow: auto;
+  background: #f5f4ec;
+  border: 1px solid var(--line);
+  font:
+    14px/1.7 Mono,
+    monospace;
+}
+#diffRows:not(:has(.change)) {
+  padding: 20px;
+}
+.change {
+  display: grid;
+  grid-template-columns: 3.8em 3.8em 2em minmax(0, 1fr);
+  padding: 3px 8px;
+}
+.change span {
+  font-size: 0.85em;
+  text-align: right;
+  color: #576651;
+  padding-right: 10px;
+  user-select: none;
+}
+.change span:nth-child(3) {
+  text-align: center;
+  color: inherit;
+  font-weight: 700;
+}
+.change code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  tab-size: 2;
+  min-width: 0;
+}
+.change.ins {
+  background: #e0efda;
+  color: #165336;
+}
+.change.ins b {
+  background: #b4dfa9;
+}
+.change.del {
+  background: #f8e6dc;
+  color: #8a3527;
+}
+.change.del b {
+  background: #f4c2aa;
+}
+.change b {
+  font-weight: 700;
+}
+#moreRows {
+  margin: 12px 0;
+  text-align: center;
+}
+.compareFooter {
+  margin-top: 18px;
+  gap: 8px;
+}
+#duplicateBefore {
+  margin-left: auto;
+  font-size: 13px;
+}
+@media (max-width: 610px) {
+  .counter {
+    gap: 5px;
+  }
+  .counter h2 {
+    font-size: 18px;
+    flex-basis: 100%;
+    margin-bottom: 6px;
+  }
+  #sort {
+    margin-left: auto;
+  }
+  .compareSelect {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: stretch;
+    position: relative;
+  }
+  .compareSelect > div {
+    min-width: 0;
+  }
+  .compareSelect label {
+    font-size: 12px;
+  }
+  .compareSelect select {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .compareSelect small {
+    max-width: 80%;
+  }
+  #swapVersions {
+    position: absolute;
+    right: 0;
+    top: calc(50% - 16px);
+  }
+  #diffRows {
+    font-size: 11px;
+    max-height: 35vh;
+  }
+  .change {
+    grid-template-columns: 3.2em 3.2em 1.4em minmax(0, 1fr);
+    padding: 4px;
+  }
+  .change span {
+    padding-right: 3px;
+  }
+  .versionWalk {
+    gap: 6px;
+  }
+  .versionWalk .grow {
+    display: block;
+    text-align: center;
+  }
+  .versionWalk input {
+    width: 100%;
+    display: block;
+  }
+  .versionWalk .mini {
+    padding: 8px;
+    gap: 2px;
+  }
+  .versionWalk small {
+    font-size: 10px;
+  }
+  #duplicateBefore {
+    width: 100%;
+  }
+  .compareBar {
+    gap: 5px;
+  }
+  #diffStats {
+    font-size: 13px;
+  }
+  #hunkCount {
+    font-size: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .versionWalk button span {
+    display: none;
+  }
+  #diffStats {
+    flex-basis: 100%;
+  }
+  #moreRows small {
+    order: 3;
+    flex-basis: 100%;
+  }
+}

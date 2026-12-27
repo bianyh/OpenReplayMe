@@ -36,6 +36,8 @@ test("reject malformed backups before writing to storage", async () => {
   for (const item of [
     { ...m, id: "a b" },
     { ...m, body: [] },
+    { ...m, lineage: ["invalid"] },
+    { ...m, lineage: "bad id" },
     { ...m, deleted: "yes" },
     { ...m, tags: [""] },
     { ...m, origin: 12 },

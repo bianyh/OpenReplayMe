@@ -115,6 +115,7 @@ function chooseTag(s) {
 }
 function prepare() {
   docs = Recall.make(journal.list);
+  familyIndex = Changes.families(journal.list);
   renderMode();
   render();
 }
@@ -241,6 +242,7 @@ function renderItems() {
   $("total").textContent =
     fmt(total) + " " + t(total === 1 ? "memory" : "memories", "条记忆");
   $("more").hidden = count >= total;
+  $("compare").hidden = group === "trash" || total < 2;
   const today = Recall.day(Date.now()),
     yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
@@ -303,6 +305,7 @@ function reading(openMobile = false) {
   const button = (id, svg, text, cls = "") =>
     `<button class="mini ${cls}" data-act="${id}" title="${text}" aria-label="${text}">${icon(svg, 15)}<span>${text}</span></button>`;
   const links = e.deleted ? [] : Recall.related(docs, e);
+  const versions = familyIndex.get(e.id)?.length || 0;
   const actions = e.deleted
     ? button("restore", "reset", t("Restore", "还原")) +
       button("destroy", "x", t("Delete forever", "永久删除"), "danger")
@@ -325,6 +328,7 @@ function reading(openMobile = false) {
    ${e.origin ? `<div class="byline">${icon("link", 13)} ${esc(e.origin)}</div>` : ""}
    <div class="entryText scroll" tabindex="0" role="region" aria-label="Memory text" spellcheck="false"></div>
    <div class="row labels">${e.tags.map(tagButton).join("")}</div>
+   ${versions > 1 ? `<button class="mini compareLaunch" data-act="versions">${icon("clock", 15)} ${t("Compare versions", "对比版本")} · ${versions} ${icon("right", 14)}</button>` : ""}
    <div class="row editbar">${actions}</div>
    ${links.length ? `<div class="linked"><div class="eyebrow">${t("Related memories", "相关记忆")}</div>${links.map(({ entry: n }) => `<button class="bare" data-select="${n.id}">${icon(types[n.type][0], 14)}<span class="grow clamp">${esc(n.name)}</span>${icon("right", 13)}</button>`).join("")}</div>` : ""}
    </div>
@@ -466,6 +470,13 @@ guide(
     t(
       'Use "exact phrase", -exclude, #tag, is:pinned, type:file, type:note, type:clip, after:2025-01-01 (inclusive) and before:2026-01-01 (exclusive).',
       '支持 "精确短语"、-排除词、#标签、is:pinned、type:file、type:note、type:clip、after:2025-01-01（含）和 before:2026-01-01（不含）。',
+    ),
+  ],
+  [
+    t("Compare two moments", "对比两个时刻"),
+    t(
+      "Choose Compare above the results, or Compare versions on an entry. The slider moves by date. To preserve a note before editing, check Keep the previous version before saving.",
+      "在搜索结果上方点击「对比」，或在阅读台中选择「对比版本」。滑块按日期移动。编辑笔记时勾选保留旧版本，可分别保存修改前后的记忆。",
     ),
   ],
   [

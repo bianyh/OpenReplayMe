@@ -31,6 +31,15 @@ The reader uses a bundled [Tesseract](vendor/ocr/NOTICES.txt) engine and English
 - `after:2025-03-01 before:2025-04-01` includes March 1 and excludes April 1, using local dates.
 - Press `/` to search, `N` to write, `Ctrl/⌘ + Enter` to save or `Alt + L` to lock. Deleted entries can be restored from **Trash** until permanently removed.
 
+### What changed between two days?
+
+[**Compare three saved editions of a workshop inventory →**](https://bianyh.github.io/OpenReplayMe/?lang=en&tour=changes)
+
+- Choose **Compare** above the results to compare two matching memories in date order. Use the slider to walk adjacent pairs. Select a different pair or reverse the direction with **Swap**.
+- **Compare versions** on a memory opens its edit history and matching file snapshots. File groups use the displayed folder and filename. Identically named files from different locations can share a group. Check both sources before relying on the comparison.
+- Editing normally replaces the selected entry. Check **Keep the previous version** to create another entry. **Save before as a note** opens a new draft for review. Versions count toward the journal limit. Moving one to Trash leaves the others intact.
+- The view compares bodies with normalized line endings and shows two context lines. Large replacements may be grouped into a single block. Text over 25,000 lines per side can be opened separately.
+
 ## Before saving personal material
 
 **For private use, serve your own copy on a dedicated localhost port.** Each browser origin has one journal. Project pages on a shared host can share the same origin. The public site is useful for trying the fictional collection.

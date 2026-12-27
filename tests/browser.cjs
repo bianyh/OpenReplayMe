@@ -75,6 +75,32 @@ check(async (p, download) => {
       outgoing.push([r.url(), r.method()]);
   });
   await p.waitForSelector(".memory");
+  await p.click('.memory:has-text("studio-inventory.md")');
+  await p.click('[data-act="versions"]');
+  await p.waitForSelector("#compareDesk[open]");
+  assert.equal(await p.locator("#beforeVersion option").count(), 3);
+  assert.equal(await p.locator("#diffRows .ins b").first().innerText(), "12");
+  assert.match(await p.innerText("#diffRows"), /12 sheets/);
+  await p.click("#olderPair");
+  assert.match(await p.innerText("#diffRows"), /3 spools/);
+  assert.equal(await p.isVisible("#duplicateBefore"), false);
+  await p.click("#swapVersions");
+  assert.match(await p.innerText("#diffRows"), /Order ink/);
+  await p.setViewportSize({ width: 320, height: 800 });
+  assert.equal(
+    await p.evaluate(
+      () => $("compareDesk").scrollWidth <= $("compareDesk").clientWidth,
+    ),
+    true,
+  );
+  await p.click("#goLeft");
+  await p.waitForSelector("#mobile .entryText");
+  await p.click("#mobile [data-close]");
+  await p.setViewportSize({ width: 1360, height: 900 });
+  await p.fill("#q", "studio-inventory");
+  await p.click("#compare");
+  assert.match(await p.innerText("#compareMode"), /Search results/i);
+  await p.click("#compareDesk [data-close]");
   await p.fill("#q", '"Paper Kite" #studio -indoors');
   await p.click("#recall");
   assert.match(await p.innerText("#answers"), /August 7/);
@@ -212,6 +238,15 @@ check(async (p, download) => {
   assert.equal(await p.isDisabled("#sync"), true);
   await p.click("#pause");
   await p.waitForSelector('#total:has-text("5 memories")');
+  await p.click('.memory:has-text("privacy.md")');
+  await p.click("[data-act=versions]");
+  assert.match(await p.innerText("#diffRows .ins"), /Entry version 2/);
+  assert.match(await p.innerText("#diffRows .del"), /Entry version 1/);
+  await p.click("#duplicateBefore");
+  await p.waitForSelector("#editor[open]");
+  assert.equal(await p.inputValue("#body"), "Entry version 1");
+  assert.equal(await p.isVisible("#saveCopyRow"), false);
+  await p.click("#cancelNote");
   await p.click("#add");
   await p.fill("#body", "Fictional draft");
   await p.evaluate(() => {
@@ -261,6 +296,28 @@ check(async (p, download) => {
   await p.click("#confirmAccount");
   await p.waitForSelector('#total:has-text("3 memories")');
   await p.fill("#q", '"Sea glass"');
+  assert.equal(await p.innerText(".entryText"), body);
+  await p.click("[data-act=edit]");
+  assert.equal(await p.isChecked("#saveCopy"), false);
+  await p.fill("#name", "Harbor, second visit");
+  await p.fill("#body", "A new visit. <i>Sample</i>");
+  await p.check("#saveCopy");
+  await p.click("#saveNote");
+  await p.waitForSelector('#total:has-text("4 memories")');
+  await p.waitForSelector('.entryText:has-text("A new visit")');
+  await p.click("[data-act=versions]");
+  assert.match(await p.innerText("#diffRows .del"), /Sea glass/);
+  assert.match(await p.innerText("#diffRows .ins"), /new visit/);
+  assert.equal(await p.locator("#diffRows i").count(), 0);
+  await p.keyboard.press("Alt+l");
+  await p.waitForSelector("#locked");
+  assert.doesNotMatch(await p.content(), /new visit|second visit|Sea glass/);
+  assert.equal(await p.evaluate(() => familyIndex.size), 0);
+  await unlock(p, pass);
+  await p.waitForSelector('#total:has-text("4 memories")');
+  await p.click('.memory:has-text("second visit")');
+  await p.click("[data-act=versions]");
+  await p.click("#goLeft");
   assert.equal(await p.innerText(".entryText"), body);
   if (p.url().startsWith("http")) {
     // OCR uses a local, generated test image. Screen selection is simulated.

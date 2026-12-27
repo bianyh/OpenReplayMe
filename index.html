@@ -39,6 +39,8 @@
     <link rel="preload" as="script" href="storage.js" />
     <link rel="preload" as="script" href="app.js" />
     <link rel="preload" as="script" href="scan.js" />
+    <link rel="preload" as="script" href="changes.js" />
+    <link rel="preload" as="script" href="compare.js" />
     <link rel="preload" as="script" href="actions.js" />
   </head>
   <body style="--accent: #0f654e; --bg: #f4f3eb" class="light">
@@ -206,6 +208,9 @@
             ></section>
             <div class="row counter">
               <h2 class="grow" id="total" aria-live="polite"></h2>
+              <button id="compare" class="mini" hidden>
+                <i data-icon="branch"></i><span data-zh="对比">Compare</span>
+              </button>
               <select id="sort" aria-label="Sort memories">
                 <option value="best" data-zh="相关优先">Best match</option>
                 <option value="new" data-zh="最新优先">Newest</option>
@@ -344,6 +349,99 @@
         </form>
         <p class="error danger" role="alert"></p>
       </dialog>
+      <dialog id="compareDesk" aria-labelledby="compareTitle">
+        <div class="row">
+          <div class="grow">
+            <div id="compareMode" class="eyebrow"></div>
+            <h2 id="compareTitle" data-zh="改了什么？">What changed?</h2>
+          </div>
+          <button class="bare" data-close aria-label="Close">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <div class="compareSelect">
+          <div>
+            <label for="beforeVersion" data-zh="原文">Before</label>
+            <select id="beforeVersion"></select>
+            <small class="clamp" id="beforeTitle"></small>
+          </div>
+          <button
+            class="bare"
+            id="swapVersions"
+            title="Swap"
+            aria-label="Swap versions"
+          >
+            <i data-icon="reset"></i>
+          </button>
+          <div>
+            <label for="afterVersion" data-zh="新文">After</label>
+            <select id="afterVersion"></select>
+            <small class="clamp" id="afterTitle"></small>
+          </div>
+        </div>
+        <div class="row versionWalk" id="versionWalk">
+          <button
+            class="mini"
+            id="olderPair"
+            aria-label="Compare earlier memories"
+          >
+            <i data-icon="left"></i><span data-zh="上一组">Earlier</span>
+          </button>
+          <div class="grow">
+            <input
+              type="range"
+              min="1"
+              id="versionSlider"
+              aria-label="Adjacent versions"
+            /><small class="mono" id="versionLabel"></small>
+          </div>
+          <button
+            class="mini"
+            id="newerPair"
+            aria-label="Compare later memories"
+          >
+            <span data-zh="下一组">Later</span><i data-icon="right"></i>
+          </button>
+        </div>
+        <small id="compareSource"></small>
+        <div class="row compareBar">
+          <strong class="grow mono" aria-live="polite" id="diffStats"></strong>
+          <button class="mini" id="olderHunk" aria-label="Previous change">
+            <i data-icon="left"></i>
+          </button>
+          <span id="hunkCount"></span>
+          <button class="mini" id="newerHunk" aria-label="Next change">
+            <i data-icon="right"></i>
+          </button>
+        </div>
+        <div
+          tabindex="0"
+          role="region"
+          class="scroll"
+          aria-label="Line changes"
+          id="diffRows"
+        ></div>
+        <div id="moreRows" class="row" hidden>
+          <button class="mini" id="backRows" data-zh="上一页">
+            Previous page
+          </button>
+          <small class="grow" id="rowCount"></small>
+          <button class="mini" id="nextRows" data-zh="下一页">Next page</button>
+        </div>
+        <small id="diffNote"></small>
+        <div class="row compareFooter">
+          <button class="mini" id="goLeft" data-zh="打开原文">
+            Open before
+          </button>
+          <button class="mini" id="goRight" data-zh="打开新文">
+            Open after
+          </button>
+          <button class="cta" id="duplicateBefore">
+            <i data-icon="copy"></i
+            ><span data-zh="将原文另存为笔记">Save before as a note</span>
+          </button>
+        </div>
+      </dialog>
       <dialog id="editor">
         <div class="row">
           <h2 id="editorTitle" class="grow"></h2>
@@ -394,6 +492,13 @@
               ></label
             >
           </div>
+          <label class="row" id="saveCopyRow" hidden
+            ><input type="checkbox" id="saveCopy" /><span
+              data-zh="保留旧版本，本次编辑单独保存为新记忆"
+              >Keep the previous version and save this edit as a separate
+              memory</span
+            ></label
+          >
           <div class="row">
             <small
               class="grow"
@@ -598,7 +703,7 @@
     </div>
     <script
       src="ui.js"
-      data-files="vault.js recall.js collect.js example.js art.js storage.js app.js scan.js actions.js"
+      data-files="vault.js recall.js collect.js example.js art.js storage.js app.js scan.js changes.js compare.js actions.js"
     ></script>
   </body>
 </html>

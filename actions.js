@@ -121,6 +121,8 @@ function clearView() {
   clearTimeout(toastTimer);
   stopWatch();
   Scan.clear();
+  familyIndex.clear();
+  comparison.clear();
   docs = [];
   results = null;
   artKey = "";
@@ -409,6 +411,8 @@ function editor(e = null, draft = null) {
   draftType = draft?.type || null;
   $("note").reset();
   editing = e?.id || "";
+  $("saveCopyRow").hidden = !e;
+  $("saveCopy").checked = false;
   $("editorTitle").textContent = e
     ? t("Edit memory", "编辑记忆")
     : t("New memory", "新建记忆");
@@ -425,7 +429,7 @@ function draftStamp() {
   return JSON.stringify(
     ["name", "body", "origin", "labels"]
       .map((id) => $(id).value)
-      .concat($("star").checked),
+      .concat($("star").checked, $("saveCopy").checked),
   );
 }
 function cancel() {
@@ -468,12 +472,15 @@ $("note").onsubmit = (e) => {
       labels: $("labels").value,
       pin: $("star").checked,
     });
-    if (old) {
+    const keep = old && $("saveCopy").checked;
+    if (old && !keep) {
       entry.date = old.date;
       entry.id = old.id;
+      if (old.lineage) entry.lineage = old.lineage;
     }
+    if (keep) entry.lineage = old.lineage || old.id;
     await journal.save(
-      old
+      old && !keep
         ? journal.list.map((m) => (m.id === old.id ? entry : m))
         : [entry, ...journal.list],
     );
@@ -488,6 +495,8 @@ $("note").onsubmit = (e) => {
 function memoryAction(action) {
   const e = current();
   if (!e) return;
+  if (action === "versions")
+    return comparison.open(familyIndex.get(e.id), e.id, true);
   if (action === "copy") {
     copyText(e.body);
     return;
@@ -796,4 +805,13 @@ document.addEventListener("keydown", (e) => {
     render();
   }
 });
-journal.start().catch(fault);
+journal
+  .start()
+  .then(() => {
+    if (params.get("tour") === "changes" && journal.state === "example") {
+      const id = "example-1";
+      openItem(id);
+      comparison.open(familyIndex.get(id), id, true);
+    }
+  })
+  .catch(fault);

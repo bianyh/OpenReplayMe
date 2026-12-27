@@ -58,6 +58,9 @@ const Vault = (() => {
         typeof item !== "object" ||
         typeof item.id !== "string" ||
         !/^[a-zA-Z0-9_-]{1,80}$/.test(item.id) ||
+        (item.lineage !== undefined &&
+          (typeof item.lineage !== "string" ||
+            !/^[a-zA-Z0-9_-]{1,80}$/.test(item.lineage))) ||
         seen.has(item.id)
       )
         fail("format");
@@ -206,6 +209,7 @@ const Vault = (() => {
       e.pin,
       e.tags,
       e.deleted,
+      e.lineage,
     ]);
   }
   // Compare and write in the same transaction. A stale tab must re-open the journal.
