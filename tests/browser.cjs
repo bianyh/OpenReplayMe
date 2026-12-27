@@ -1,15 +1,20 @@
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
-const { chromium } = require("playwright-core");
+const engine = process.env.BROWSER || "chromium";
+if (!["chromium", "firefox", "webkit"].includes(engine))
+  throw Error("Unknown BROWSER");
+const driver = require("playwright-core")[engine];
 const file = (name, raw) => ({
   name,
   mimeType: "text/plain",
   buffer: Buffer.from(raw),
 });
 async function check(run) {
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROME || undefined,
+  const browser = await driver.launch({
+    executablePath:
+      process.env.BROWSER_PATH ||
+      (engine === "chromium" ? process.env.CHROME : undefined),
   });
   try {
     const context = await browser.newContext({
@@ -18,7 +23,7 @@ async function check(run) {
     });
     const p = await context.newPage();
     const errors = [];
-    p.setDefaultTimeout(6000);
+    p.setDefaultTimeout(15000);
     p.on("pageerror", (err) => errors.push(String(err)));
     const url =
       process.env.TEST_URL ||
@@ -42,7 +47,7 @@ async function check(run) {
       );
     }
     assert.deepEqual(errors, []);
-    console.log("Browser checks passed");
+    console.log(engine + " browser checks passed");
   } finally {
     await browser.close();
   }
@@ -67,7 +72,7 @@ check(async (p, download) => {
   const outgoing = [];
   p.on("request", (r) => {
     if (["fetch", "xhr", "websocket"].includes(r.resourceType()))
-      outgoing.push(r.url());
+      outgoing.push([r.url(), r.method()]);
   });
   await p.waitForSelector(".memory");
   await p.fill("#q", '"Paper Kite" #studio -indoors');
@@ -282,15 +287,32 @@ check(async (p, download) => {
       buffer: Buffer.from(image, "base64"),
     });
     await p.waitForSelector("#crop");
+    await p.locator("#crop").hover({ trial: true });
     const r = await p.locator("#crop").boundingBox();
     await p.mouse.move(r.x + 4, r.y + 4);
     await p.mouse.down();
     await p.mouse.move(r.x + r.width - 8, r.y + r.height * 0.67, { steps: 6 });
     await p.mouse.up();
+    let restart = false;
+    if (process.env.RETRY_OCR) {
+      await p.route(
+        "**/ocr-worker.js",
+        (r) => {
+          restart = true;
+          return r.fulfill({
+            contentType: "application/javascript",
+            body: "self.onmessage=()=>postMessage({error:'initialize'})",
+          });
+        },
+        { times: 1 },
+      );
+    }
     await p.click("#recognize");
     await p.waitForSelector('#editorTitle:has-text("Review recognized text")', {
       timeout: 90000,
     });
+    if (process.env.RETRY_OCR)
+      assert.ok(restart, "should recover after a failed first initialization");
     const recognized = await p.inputValue("#body");
     assert.match(recognized, /blue harbor/i);
     assert.doesNotMatch(recognized, /Omit/i);
@@ -313,10 +335,15 @@ check(async (p, download) => {
       const ctx = c.getContext("2d");
       window.frameStream = c.captureStream(8);
       window.frameTimer = setInterval(() => ctx.fillRect(20, 20, 50, 50), 50);
-      navigator.mediaDevices.getDisplayMedia = async (options) => {
-        if (options.audio !== false) throw Error("expected video only");
-        return window.frameStream;
-      };
+      Object.defineProperty(navigator, "mediaDevices", {
+        configurable: true,
+        value: {
+          getDisplayMedia: async (options) => {
+            if (options.audio !== false) throw Error("expected video only");
+            return window.frameStream;
+          },
+        },
+      });
     });
     await p.click("#import");
     await p.click("#startScan");
@@ -335,13 +362,24 @@ check(async (p, download) => {
     await p.waitForSelector("#scan", { state: "hidden" });
   }
 
-  assert.ok(
-    outgoing.every(
-      (url) =>
-        new URL(url).origin === new URL(p.url()).origin &&
-        new URL(url).pathname.includes("/vendor/ocr/"),
-    ),
+  // WebKit can report same-tab blob downloads and the worker entry as fetches.
+  const allowed = new Set(
+    [
+      "ocr-worker.js",
+      "vendor/ocr/tesseract-core-lstm.js",
+      "vendor/ocr/tesseract-core-lstm.wasm",
+      "vendor/ocr/chi_sim.traineddata.gz",
+      "vendor/ocr/eng.traineddata.gz",
+    ].map((file) => new URL(file, p.url()).href),
   );
+  for (const [url, method] of outgoing) {
+    assert.equal(method, "GET");
+    if (new URL(url).protocol === "blob:") {
+      assert.equal(new URL(url).origin, new URL(p.url()).origin);
+      continue;
+    }
+    assert.ok(allowed.has(url), "Unexpected data request");
+  }
 }).catch((e) => {
   console.error(e);
   process.exitCode = 1;

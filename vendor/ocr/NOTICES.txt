@@ -1,9 +1,9 @@
 Third-party notices for the on-device OCR reader
 
-The compiled OCR engine is tesseract.js-core v6.1.2, the unmodified non-SIMD
+The compiled OCR engine is tesseract.js-core v7.0.0, the unmodified non-SIMD
 LSTM JavaScript and WASM files from the npm release. Its source, build scripts
 and pinned third-party components are available at
-https://github.com/naptha/tesseract.js-core/tree/v6.1.2
+https://github.com/naptha/tesseract.js-core/tree/v7.0.0
 See tesseract-LICENSE.txt for the Apache License, Version 2.0.
 
 The language files are the 4.0.0_best_int trained data from
@@ -460,7 +460,7 @@ are under the LGPL.
 >   02111-1307 USA.
 
 ====================================================================
-tesseract · 5a21eebeacd77dd181eec17317de7e3a20b7b9fb
+tesseract · 2a9c1c49c360462733c386d2a44fcd22c4e21411
 ====================================================================
 
 See tesseract-LICENSE.txt for the Apache License, Version 2.0.

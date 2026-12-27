@@ -62,13 +62,15 @@ Use a Chromium-based desktop browser for folder watching. The basic journal work
 
 ## Tests and contributions
 
-Use Node.js 22+ for the tests. The browser checks use Playwright Core with a local Chromium executable.
+Use Node.js 22+ for the tests. The browser checks use Playwright Core. The default engine is Chromium. Set `BROWSER=firefox` or `BROWSER=webkit` for another Playwright engine and `BROWSER_PATH` to specify a matching binary.
 
 ```sh
 node --test tests/*.test.cjs
 npm install --no-save --package-lock=false playwright-core
 CHROME=/path/to/chromium node tests/browser.cjs
 ```
+
+For a recovery test, add `RETRY_OCR=1` to the HTTP browser run. It simulates one failed engine start, then recognizes the crop using the bundled reader. Use `CHECK_CJK=1` for a Simplified Chinese assertion when suitable fonts are installed.
 
 When reporting a bug, include a minimal example with fictional data, browser version and expected behavior. Please keep private files out of issues and pull requests.
 

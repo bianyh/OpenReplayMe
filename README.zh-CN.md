@@ -62,13 +62,15 @@ python3 -m http.server 8083 --bind 127.0.0.1
 
 ## 测试与贡献
 
-测试需要 Node.js 22 或更新版本。浏览器测试使用 Playwright Core 和本机的 Chromium。
+测试需要 Node.js 22 或更新版本。浏览器测试使用 Playwright Core，默认选择 Chromium。可设置 `BROWSER=firefox` 或 `BROWSER=webkit` 选择其他内核，用 `BROWSER_PATH` 指向对应的 Playwright 浏览器。
 
 ```sh
 node --test tests/*.test.cjs
 npm install --no-save --package-lock=false playwright-core
 CHROME=/path/to/chromium node tests/browser.cjs
 ```
+
+在 HTTP 模式的浏览器测试命令前加 `RETRY_OCR=1`，可模拟引擎首次启动失败，验证重试后能否用本地引擎识别截图。安装了简体中文字体时还可以加 `CHECK_CJK=1` 检验中文识别结果。
 
 欢迎提交可复现的问题。请提供虚构的最小示例、浏览器版本和预期行为，避免将真实私密文件上传到 Issue 或 PR。
 

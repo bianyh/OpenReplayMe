@@ -235,6 +235,37 @@ const Scan = (() => {
     selection = null;
     render();
   };
+  // Estimate text height from separated rows. Enlarging an already large
+  // heading can reduce OCR accuracy. Uniformly small UI text benefits from 2×.
+  function sampling(x, y, w, h) {
+    const mini = document.createElement("canvas");
+    const ratio = Math.min(1, 950 / w, 1100 / h);
+    mini.width = Math.max(1, Math.round(w * ratio));
+    mini.height = Math.max(1, Math.round(h * ratio));
+    const c = mini.getContext("2d");
+    c.drawImage(source, x, y, w, h, 0, 0, mini.width, mini.height);
+    const { data } = c.getImageData(0, 0, mini.width, mini.height);
+    const bands = [];
+    let run = 0;
+    for (let i = 0; i <= mini.height; i++) {
+      let changes = 0;
+      if (i < mini.height) {
+        const start = i * mini.width * 4;
+        for (let k = start + 4; k < start + 4 * mini.width; k += 4)
+          if (Math.abs(data[k + 1] - data[k - 3]) > 38) changes++;
+      }
+      if (changes > Math.max(1, mini.width * 0.006)) run++;
+      else {
+        if (run >= 4 && run / ratio < 140) bands.push(run / ratio);
+        run = 0;
+      }
+    }
+    mini.width = mini.height = 0;
+    if (!bands.length) return 2;
+    bands.sort((a, b) => a - b);
+    const median = bands[Math.floor(bands.length / 2)];
+    return median >= 30 ? 1 : median >= 20 ? 1.5 : 2;
+  }
   $("recognize").onclick = async () => {
     if (!source.width || working) return;
     const id = ++generation;
@@ -251,7 +282,7 @@ const Scan = (() => {
       h: source.height,
     };
     const scale = Math.min(
-      2,
+      sampling(x, y, w, h),
       Math.sqrt(4800000 / (w * h)),
       4500 / Math.max(w, h),
     );
@@ -270,50 +301,81 @@ const Scan = (() => {
       const png = await new Promise((resolve) =>
         work.toBlob(resolve, "image/png"),
       );
-      const image = await png.arrayBuffer();
       if (!valid(id)) return;
-      worker = new Worker("ocr-worker.js");
-      timer = setTimeout(() => {
-        if (valid(id)) fail(error);
-      }, 90000);
-      worker.onerror = (e) => {
-        e.preventDefault();
-        if (valid(id)) fail(error);
-      };
-      worker.onmessage = ({ data }) => {
+      // A fresh worker gets a fresh engine instance. Keep only the cropped PNG
+      // during bounded retries, and never start another worker after a lock.
+      const lang = $("ocrLang").value;
+      async function launch(attempt) {
+        const image = await png.arrayBuffer();
         if (!valid(id)) return;
-        if (data.error) return fail(error);
-        if (data.stage) {
+        const reader = new Worker("ocr-worker.js");
+        worker = reader;
+        const active = () => valid(id) && worker === reader;
+        const retry = () => {
+          if (!active()) return;
+          if (attempt >= 2) return fail(error);
+          reader.terminate();
+          worker = null;
           $("scanStatus").textContent = t(
-            "Reading the selected text on this device…",
-            "正在本机识别框选的文字…",
+            "Restarting the local reader…",
+            "正在重新启动本地识别引擎…",
           );
-          return;
-        }
-        const body = data.text
-          .trim()
-          .replace(/(\p{Script=Han})[ \t]+(?=\p{Script=Han})/gu, "$1");
-        if (!body)
-          return fail(
-            t(
-              "No text found. Try a clearer image or switch language.",
-              "未识别到文字。请尝试更清晰的图片或切换语言。",
-            ),
+          clearTimeout(timer);
+          timer = setTimeout(
+            () => {
+              if (valid(id))
+                launch(attempt + 1).catch(() => {
+                  if (valid(id)) fail(error);
+                });
+            },
+            360 * (attempt + 1),
           );
-        clear();
-        $("scan").close();
-        editor(null, {
-          name: t("Capture · ", "摘录 · ") + fullLabel.format(Date.now()),
-          body,
-          type: "screen",
-        });
-        $("editorTitle").textContent = t(
-          "Review recognized text",
-          "校对识别结果",
-        );
-        $("body").focus();
-      };
-      worker.postMessage({ image, lang: $("ocrLang").value }, [image]);
+        };
+        timer = setTimeout(() => {
+          if (active()) fail(error);
+        }, 90000);
+        reader.onerror = (e) => {
+          e.preventDefault();
+          retry();
+        };
+        reader.onmessage = ({ data }) => {
+          if (!active()) return;
+          if (data.error === "assets" || data.error === "initialize")
+            return retry();
+          if (data.error) return fail(error);
+          if (data.stage) {
+            $("scanStatus").textContent = t(
+              "Reading the selected text on this device…",
+              "正在本机识别框选的文字…",
+            );
+            return;
+          }
+          const body = data.text
+            .trim()
+            .replace(/(\p{Script=Han})[ \t]+(?=\p{Script=Han})/gu, "$1");
+          if (!body)
+            return fail(
+              t(
+                "No text found. Try a clearer image or switch language.",
+                "未识别到文字。请尝试更清晰的图片或切换语言。",
+              ),
+            );
+          clear();
+          $("scan").close();
+          editor(null, {
+            name: t("Capture · ", "摘录 · ") + fullLabel.format(Date.now()),
+            body,
+            type: "screen",
+          });
+          $("editorTitle").textContent = t(
+            "Review recognized text",
+            "校对识别结果",
+          );
+          $("body").focus();
+        };
+        reader.postMessage({ image, lang }, [image]);
+      }
+      await launch(0);
     } catch {
       if (valid(id)) fail(error);
     } finally {
