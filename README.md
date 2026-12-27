@@ -59,10 +59,10 @@ A journal holds up to 3,000 entries or 16 MB of serialized text including trash.
 
 ## Run locally
 
-The demo needs no build, account or API key. For local use, download the ZIP above, extract it, and serve the project directory on its own port.
+Extract the ZIP and run the built-in local server from the project directory with Node.js 22+. It serves only app files on loopback and requires no npm install. Return to the same port, browser profile and host address to reopen your journal. The bundled OCR data also works on localhost without a network connection.
 
 ```sh
-python3 -m http.server 8083 --bind 127.0.0.1
+node tools/serve.cjs
 ```
 
 Open [127.0.0.1:8083](http://127.0.0.1:8083/). Press **?** for help. Switch between English and Chinese in the header.
